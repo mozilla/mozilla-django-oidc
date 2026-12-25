@@ -3,6 +3,14 @@
 History
 -------
 
+Unreleased
+==========
+
+* Form-encode the client ID and secret used for HTTP Basic authentication
+  at the token endpoint, as required by RFC 6749 section 2.3.1. Providers
+  that do not decode Basic-auth credentials may be affected when the client
+  ID or secret contains characters that require encoding.
+
 5.0.2 (2025-12-19)
 ==================
 
