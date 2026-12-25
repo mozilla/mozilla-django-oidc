@@ -538,6 +538,27 @@ class OIDCAuthenticationBackendTestCase(TestCase):
             auth_request.session.get("oidc_access_token"), "access_granted"
         )
 
+    @override_settings(OIDC_TOKEN_USE_BASIC_AUTH=True)
+    @patch("mozilla_django_oidc.auth.requests")
+    def test_basic_auth_credentials_are_form_encoded(self, request_mock):
+        """Client ID and secret are form-encoded for Basic auth (RFC 6749)."""
+        post_json_mock = Mock(status_code=200)
+        post_json_mock.json.return_value = {"access_token": "access_granted"}
+        request_mock.post.return_value = post_json_mock
+
+        self.backend.get_token(
+            {
+                "client_id": "https://rp.example.com/client",
+                "client_secret": "abc+def=",
+                "grant_type": "authorization_code",
+                "code": "foo",
+            }
+        )
+
+        auth = request_mock.post.call_args[1]["auth"]
+        self.assertEqual(auth.username, "https%3A%2F%2Frp.example.com%2Fclient")
+        self.assertEqual(auth.password, "abc%2Bdef%3D")
+
     def test_authenticate_no_code_no_state(self):
         """Test authenticate with wrong parameters."""
 

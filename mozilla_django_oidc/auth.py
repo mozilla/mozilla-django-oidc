@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import logging
+from urllib.parse import quote_plus
 
 import inspect
 import jwt
@@ -219,8 +220,9 @@ class OIDCAuthenticationBackend(ModelBackend):
         auth = None
         if self.get_settings("OIDC_TOKEN_USE_BASIC_AUTH", False):
             # When Basic auth is defined, create the Auth Header and remove secret from payload.
-            user = payload.get("client_id")
-            pw = payload.get("client_secret")
+            # RFC 6749 section 2.3.1: form-encode credentials for Basic auth.
+            user = quote_plus(payload.get("client_id"))
+            pw = quote_plus(payload.get("client_secret"))
 
             auth = HTTPBasicAuth(user, pw)
             del payload["client_secret"]
