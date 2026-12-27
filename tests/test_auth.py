@@ -190,6 +190,10 @@ class OIDCAuthenticationBackendTestCase(TestCase):
         user = User.objects.create_user("example_username")
         self.assertEqual(self.backend.get_user(user.pk), user)
 
+    def test_get_inactive_user(self):
+        user = User.objects.create_user("inactive_user", is_active=False)
+        self.assertIsNone(self.backend.get_user(user.pk))
+                                                                          
     def test_get_invalid_user(self):
         """Test get_user method with non existing user."""
 
