@@ -369,6 +369,7 @@ class OIDCAuthenticationBackend(ModelBackend):
         """Return a user based on the id."""
 
         try:
-            return self.UserModel.objects.get(pk=user_id)
+            user = self.UserModel.objects.get(pk=user_id)
         except self.UserModel.DoesNotExist:
             return None
+           return user if self.user_can_authenticate(user) else None
