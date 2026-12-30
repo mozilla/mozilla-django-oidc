@@ -63,6 +63,7 @@ class SessionRefreshTokenMiddlewareTestCase(TestCase):
         # The URL to go to is available both as a header and as a key
         # in the JSON response.
         self.assertTrue(response["refresh_url"])
+        self.assertNotIn("oidc_login_next",    request.session)
         url, qs = response["refresh_url"].split("?")
         self.assertEqual(url, "http://example.com/authorize")
         expected_query = {
@@ -118,6 +119,7 @@ class SessionRefreshTokenMiddlewareTestCase(TestCase):
         response = self.middleware.process_request(request)
 
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(request.session["oidc_login_next"],    "/foo")
         url, qs = response.url.split("?")
         self.assertEqual(url, "http://example.com/authorize")
         expected_query = {
